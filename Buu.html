@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hidden Feelings | For Crush</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@300;500;700&family=Playfair+Display:italic,wght@700&display=swap');
+
+        :root {
+            --purple-main: #a855f7;
+            --envelope-color: #d8b4fe;
+            --envelope-flap: #c084fc;
+            --glass: rgba(255, 255, 255, 0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; touch-action: none; }
+
+        body {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #ffffff;
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+        }
+
+        /* အမြဲတမ်း ရွေ့လျားနေမည့် ခရမ်းရောင်အလုံးလေးများ */
+        .orb {
+            position: absolute;
+            background: var(--purple-main);
+            border-radius: 50%;
+            filter: blur(20px);
+            opacity: 0.25;
+            z-index: 1;
+            animation: moveContinuous var(--duration) infinite linear;
+        }
+
+        @keyframes moveContinuous {
+            0% { transform: translate(0, 0); }
+            33% { transform: translate(30px, -50px); }
+            66% { transform: translate(-30px, 30px); }
+            100% { transform: translate(0, 0); }
+        }
+
+        /* ပန်းပွင့် Particle */
+        .flower {
+            position: absolute;
+            font-size: 24px;
+            opacity: 0;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* စာအိတ် Wrapper */
+        .envelope-container {
+            position: relative;
+            width: 320px;
+            height: 190px;
+            z-index: 10;
+            transition: 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .envelope {
+            position: relative;
+            width: 100%; height: 100%;
+            background: var(--envelope-color);
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 20px 40px rgba(168, 85, 247, 0.1);
+        }
+
+        .envelope::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0;
+            border-top: 110px solid var(--envelope-flap);
+            border-left: 160px solid transparent;
+            border-right: 160px solid transparent;
+            transform-origin: top;
+            transition: 0.8s;
+            z-index: 10;
+        }
+
+        .open .envelope::before { transform: rotateX(180deg); z-index: 1; }
+
+        /* Glass Paper */
+        .letter {
+            position: absolute;
+            bottom: 5px; left: 5%; width: 90%;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            opacity: 0;
+            transition: 0.8s ease-in-out;
+            z-index: 2;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .open .letter { transform: translateY(-165px); opacity: 1; min-height: 350px; z-index: 15; }
+
+        .letter h1 { font-family: 'Dancing Script', cursive; color: #7e22ce; margin-bottom: 15px; font-size: 26px; }
+        .letter p { font-size: 14px; color: #333; line-height: 1.8; text-align: justify; font-weight: 500; }
+
+        /* Choice Buttons */
+        .choices { display: flex; gap: 20px; margin-top: 60px; z-index: 20; }
+        .glass-btn {
+            padding: 12px 25px;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 50px;
+            color: #6b21a8;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        /* Lightning effect */
+        .lightning { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; opacity: 0; z-index: 100; pointer-events: none; }
+        @keyframes flash { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+
+        .shatter { animation: shatterAnim 1.5s forwards; }
+        @keyframes shatterAnim { 100% { transform: scale(0) translateY(-500px) rotate(360deg); opacity: 0; filter: blur(20px); } }
+
+        /* Final Glass Box */
+        .final-glass {
+            position: fixed;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            padding: 40px 60px;
+            border-radius: 20px;
+            border: 1px solid white;
+            text-align: center;
+            display: none;
+            z-index: 100;
+        }
+        .final-glass h2 { font-family: 'Dancing Script', cursive; color: #6b21a8; font-size: 30px; }
+
+    </style>
+</head>
+<body>
+
+    <div id="orb-container"></div>
+    <div id="flower-container"></div>
+    <div class="lightning" id="light"></div>
+
+    <div class="envelope-container" id="mainEnv">
+        <div class="envelope">
+            <div class="letter">
+                <h1>Crush... ✨</h1>
+                <p id="msgBody"></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="choices" id="choiceBox">
+        <button class="glass-btn" onclick="wrongChoice()">ကောင်လေးရှိတယ် 💔</button>
+        <button class="glass-btn" onclick="correctChoice()">ကောင်လေးမရှိဘူး 💜</button>
+    </div>
+
+    <div class="final-glass" id="final">
+        <h2>မင်းငါ့ကိုပြန်ချစ်နိုင်မလား? 🥹🥀</h2>
+    </div>
+
+    <script>
+        // စာသားကို Crush အဆင့်နဲ့ကိုက်ညီအောင် အသစ်ပြန်ရေးထားပါတယ်
+        const message = "မင်းကို ငါတစ်ဖက်သတ် ချစ်နေခဲ့တာ အတော်လေးတောင် ကြာခဲ့ပြီနော်။ ရင်ထဲက စကားတွေကို ထုတ်ပြောလိုက်ရင် မင်းနဲ့ ငါ့ကြားက ခင်မင်မှုတွေတောင် ပျက်စီးသွားမှာကို ငါ အရမ်းကြောက်နေခဲ့တာပါ။ မင်းရဲ့ အပြုံးလေးတွေက ငါ့ရဲ့ နေ့ရက်တိုင်းအတွက် ခွန်အားဖြစ်စေသလို၊ တစ်ခါတလေ မင်းကို အဝေးကနေ ငေးကြည့်နေရုံနဲ့တင် ငါ့အတွက်တော့ လုံလောက်နေခဲ့ပါတယ်။ ဒါပေမဲ့ အခုတော့ ငါ့ရဲ့ ဒီခံစားချက်အစစ်အမှန်တွေကို မင်းသိအောင် ပြောပြချင်မိတယ်။ ငါ မင်းကို တကယ်ပဲ အလေးအနက်ထားပြီး ချစ်နေမိတာပါ... ✨";
+
+        const mainEnv = document.getElementById('mainEnv');
+        const choiceBox = document.getElementById('choiceBox');
+
+        function initOrbs() {
+            const container = document.getElementById('orb-container');
+            for(let i=0; i<30; i++) {
+                const orb = document.createElement('div');
+                orb.className = 'orb';
+                let size = Math.random() * 40 + 20;
+                orb.style.width = size + 'px';
+                orb.style.height = size + 'px';
+                orb.style.top = Math.random() * 100 + 'vh';
+                orb.style.left = Math.random() * 100 + 'vw';
+                orb.style.setProperty('--duration', (Math.random() * 5 + 5) + 's');
+                container.appendChild(orb);
+            }
+        }
+
+        function wrongChoice() {
+            document.getElementById('light').style.animation = "flash 0.1s 3";
+            setTimeout(() => {
+                mainEnv.classList.add('shatter');
+                choiceBox.style.display = 'none';
+            }, 400);
+        }
+
+        function correctChoice() {
+            choiceBox.innerHTML = `<button class="glass-btn" onclick="openMagic()">စာအိတ်ကို နှိပ်လိုက်ပါ 💌</button>`;
+        }
+
+        function openMagic() {
+            mainEnv.classList.add('open');
+            choiceBox.style.display = 'none';
+
+            // အလုံးလေးများကို ပန်းပွင့်ပြောင်းခြင်း
+            const orbs = document.querySelectorAll('.orb');
+            orbs.forEach(o => {
+                o.style.background = "transparent";
+                o.style.filter = "none";
+                o.innerHTML = "🌸";
+                o.style.fontSize = "22px";
+                o.style.opacity = "0.8";
+                o.style.animation = "snowfall 6s infinite linear";
+            });
+
+            let i = 0;
+            function typing() {
+                if(i < message.length) {
+                    document.getElementById('msgBody').innerHTML += message.charAt(i);
+                    i++;
+                    setTimeout(typing, 55);
+                } else {
+                    setTimeout(() => {
+                        mainEnv.classList.remove('open');
+                        setTimeout(() => {
+                            mainEnv.style.display = 'none';
+                            document.getElementById('final').style.display = 'block';
+                        }, 1000);
+                    }, 5000);
+                }
+            }
+            setTimeout(typing, 1200);
+        }
+
+        const snowfallStyle = document.createElement('style');
+        snowfallStyle.innerHTML = `
+            @keyframes snowfall {
+                0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+                100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(snowfallStyle);
+
+        initOrbs();
+    </script>
+</body>
+</html>
